@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     # ── SGLang-Omni ───────────────────────────────────────────────
     # Endpoint local SGLang-Omni (auto-détection si vide)
     SGLANG_OMNI_HOST: str = "127.0.0.1"
-    SGLANG_OMNI_PORT: int = 8000
+    SGLANG_OMNI_PORT: int = 8888
 
     # ── Server ──────────────────────────────────────────────────
     HOST: str = "0.0.0.0"

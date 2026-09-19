@@ -1,0 +1,20 @@
+[project]
+name = "minimax-music3"
+version = "0.1.0"
+description = "Music generation web UI powered by MiniMax Music3"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "python-multipart",
+    "huggingface_hub",
+    "diffusers",
+    "torch",
+    "transformers",
+    "soundfile",
+    "torchaudio",
+    "pydantic-settings",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]

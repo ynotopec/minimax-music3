@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MiniMax Music3 - AI Music Generator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            color: #fff;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #ff6b6b, #ffa500, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: #aaa;
+            font-size: 1.1rem;
+        }
+
+        .prompt-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #ccc;
+            font-weight: 500;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 120px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #ffa500;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .option-group label {
+            margin-bottom: 0.5rem;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-size: 1rem;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #ffa500;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 1.25rem;
+            background: linear-gradient(90deg, #ff6b6b, #ffa500);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 1rem;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 165, 0, 0.3);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #ffa500;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .player-section {
+            display: none;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .player-section.active {
+            display: block;
+        }
+
+        .player-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .music-icon {
+            font-size: 2.5rem;
+        }
+
+        .player-info h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .player-info p {
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        audio {
+            width: 100%;
+            border-radius: 12px;
+            outline: none;
+        }
+
+        audio::-webkit-media-controls-panel {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .error {
+            display: none;
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 1rem;
+            margin: 1.5rem 0;
+            color: #ff6b6b;
+        }
+
+        .error.active {
+            display: block;
+        }
+
+        .status {
+            text-align: center;
+            margin-top: 1rem;
+            color: #0f0;
+        }
+
+        .status.error {
+            color: #ff6b6b;
+        }
+
+        @media (max-width: 600px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎵 MiniMax Music3</h1>
+            <p>Generate music with AI · Powered by MiniMax</p>
+        </header>
+
+        <section class="prompt-section">
+            <label for="prompt">Description of the music you want to create</label>
+            <textarea id="prompt" placeholder="e.g., A gentle piano melody with soft strings, peaceful and calming atmosphere, 32kHz audio quality"></textarea>
+
+            <div class="options">
+                <div class="option-group">
+                    <label for="duration">Duration (seconds)</label>
+                    <input type="number" id="duration" value="10" min="1" max="60">
+                </div>
+                <div class="option-group">
+                    <label for="negativePrompt">Negative prompt (optional)</label>
+                    <input type="text" id="negativePrompt" placeholder="e.g., noise, distortion">
+                </div>
+            </div>
+
+            <button class="generate-btn" id="generateBtn">🎶 Generate Music</button>
+        </section>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Generating your music... This may take a few minutes.</p>
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <section class="player-section" id="playerSection">
+            <div class="player-header">
+                <span class="music-icon">🎧</span>
+                <div class="player-info">
+                    <h3 id="trackTitle">Your Music</h3>
+                    <p id="trackDesc">Generated with MiniMax Music3</p>
+                </div>
+            </div>
+            <audio id="audioPlayer" controls></audio>
+        </section>
+    </div>
+
+    <script>
+        const promptInput = document.getElementById('prompt');
+        const durationInput = document.getElementById('duration');
+        const negativePromptInput = document.getElementById('negativePrompt');
+        const generateBtn = document.getElementById('generateBtn');
+        const loading = document.getElementById('loading');
+        const error = document.getElementById('error');
+        const playerSection = document.getElementById('playerSection');
+        const audioPlayer = document.getElementById('audioPlayer');
+        const trackTitle = document.getElementById('trackTitle');
+        const trackDesc = document.getElementById('trackDesc');
+
+        async function generate() {
+            const prompt = promptInput.value.trim();
+            if (!prompt) {
+                showError('Please enter a prompt');
+                return;
+            }
+
+            // Reset UI
+            hideError();
+            playerSection.classList.remove('active');
+            loading.classList.add('active');
+            generateBtn.disabled = true;
+            generateBtn.textContent = '⏳ Generating...';
+
+            try {
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        prompt: prompt,
+                        duration: parseFloat(durationInput.value) || 10,
+                        negative_prompt: negativePromptInput.value.trim() || null,
+                    }),
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || 'Generation failed');
+                }
+
+                // Play the generated audio
+                trackTitle.textContent = prompt.substring(0, 50) + (prompt.length > 50 ? '...' : '');
+                trackDesc.textContent = `Duration: ${data.duration}s · Generated just now`;
+                audioPlayer.src = data.audio_url;
+                playerSection.classList.add('active');
+                audioPlayer.play();
+
+            } catch (err) {
+                showError(err.message || 'An error occurred');
+            } finally {
+                loading.classList.remove('active');
+                generateBtn.disabled = false;
+                generateBtn.textContent = '🎶 Generate Music';
+            }
+        }
+
+        function showError(msg) {
+            error.textContent = '❌ ' + msg;
+            error.classList.add('active');
+        }
+
+        function hideError() {
+            error.classList.remove('active');
+        }
+
+        generateBtn.addEventListener('click', generate);
+        promptInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                generate();
+            }
+        });
+    </script>
+</body>
+</html>
